@@ -2,11 +2,11 @@
   "upstreams": {
     "addy": {
       "repo": "https://github.com/addyosmani/agent-skills.git",
-      "sha": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74"
+      "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488"
     },
     "matt": {
       "repo": "https://github.com/mattpocock/skills.git",
-      "sha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+      "sha": "1429e4df7b36da88b03123bbe70dd62bb512bc18"
     }
   },
   "generated": [
@@ -19,6 +19,7 @@
     "licenses/addyosmani-agent-skills.LICENSE",
     "licenses/mattpocock-skills.LICENSE",
     "references/accessibility-checklist.md",
+    "references/agent-first-clis.md",
     "references/definition-of-done.md",
     "references/observability-checklist.md",
     "references/orchestration-patterns.md",
@@ -49,6 +50,7 @@
     "skills/frontend-ui-engineering/references/shared/accessibility-checklist.md",
     "skills/git-workflow-and-versioning/SKILL.md",
     "skills/git-workflow-and-versioning/agents/openai.yaml",
+    "skills/git-workflow-and-versioning/references/shared/agent-first-clis.md",
     "skills/idea-refine/SKILL.md",
     "skills/idea-refine/agents/openai.yaml",
     "skills/idea-refine/examples.md",

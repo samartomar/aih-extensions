@@ -9,11 +9,11 @@
 export const upstreams = {
   addy: {
     repo: 'https://github.com/addyosmani/agent-skills.git',
-    sha: 'e997ac5b9a74eab332d5e9793bb38a38c8cfdd74',
+    sha: '57d90c8b288b6d87787e6451f24af6e095ef4488',
   },
   matt: {
     repo: 'https://github.com/mattpocock/skills.git',
-    sha: 'fe3b143d813e0d9f0b22531e4e4c5f239745d643',
+    sha: '1429e4df7b36da88b03123bbe70dd62bb512bc18',
   },
 };
 
@@ -115,20 +115,36 @@ export const patches = [
     file: 'skills/documentation-and-adrs/SKILL.md',
     find: `code=$(git log -1 --format=%H -- src/rate-limiter.js)
 doc=$(git log -1 --format=%H -- docs/rate-limiter.md)
-if [ "$code" = "$doc" ]; then echo "current: changed together"
+shallow=$(git rev-parse --git-path shallow)
+if [ -z "$code" ] || [ -z "$doc" ]; then echo "can't tell: no commit touches one of the paths"
+elif [ -f "$shallow" ] && grep -qx -e "$code" -e "$doc" "$shallow"; then
+  echo "can't tell: shallow boundary commit, older history was not fetched"
+elif [ "$code" = "$doc" ]; then echo "current: changed together"
 elif git merge-base --is-ancestor "$doc" "$code"; then echo "stale: code changed after the doc"
 elif git merge-base --is-ancestor "$code" "$doc"; then echo "current: doc changed after the code"
-else echo "can't tell"; fi`,
+else echo "can't tell"; fi
+\`\`\`
+
+Unordered history (divergent branches, a rebase, a pair cut apart by a shallow boundary) means "can't tell". Say that; never report it as current. A shallow clone fails at its boundary, where git treats the oldest fetched commit as a root: every path last changed below the cut resolves to that commit, so two such paths compare equal and the check reports "current: changed together" for files that never moved together. With \`--depth 1\` that boundary is the tip, which is why every path resolves to it. When both commits are newer than the boundary, nothing the check reads was cut off and the normal answer stands, so don't bail out on the clone merely being shallow. CI checkouts are shallow by default, so ask for history (\`git fetch --unshallow\`) before answering when the answer matters. Two empty answers — a path that was renamed, a typo, an untracked file — are no evidence of a shared change either.`,
     replace: `# Commit order prioritizes review. Verify the doc against the code to confirm.
 code_path=src/rate-limiter.js
 doc_path=docs/rate-limiter.md
 
-if ! shallow=$(git rev-parse --is-shallow-repository) || [ "$shallow" != false ] ||
-   [ ! -f "$code_path" ] || [ ! -f "$doc_path" ] ||
+above_shallow_boundary() {
+  local shallow_file
+  shallow_file=$(git rev-parse --git-path shallow) || return 1
+  [ -e "$shallow_file" ] || return 0
+  grep -qx -e "$1" -e "$2" "$shallow_file"
+  [ "$?" -eq 1 ] # Neither commit matches. A read error is also uncertain.
+}
+
+if [ ! -f "$code_path" ] || [ ! -f "$doc_path" ] ||
    ! git ls-files --error-unmatch -- "$code_path" "$doc_path" >/dev/null 2>&1 ||
-   ! git diff --quiet HEAD -- "$code_path" "$doc_path" ||
+   ! changes=$(git status --porcelain=v1 --untracked-files=no -- "$code_path" "$doc_path") ||
+   [ -n "$changes" ] ||
    ! code=$(git log -1 --format=%H -- "$code_path") || [ -z "$code" ] ||
-   ! doc=$(git log -1 --format=%H -- "$doc_path") || [ -z "$doc" ]; then
+   ! doc=$(git log -1 --format=%H -- "$doc_path") || [ -z "$doc" ] ||
+   ! above_shallow_boundary "$code" "$doc"; then
   echo "can't tell"
 elif [ "$code" = "$doc" ]; then
   echo "current by commit order: changed together"
@@ -138,7 +154,10 @@ elif git merge-base --is-ancestor "$code" "$doc"; then
   echo "current by commit order: doc changed after the code"
 else
   echo "can't tell"
-fi`,
+fi
+\`\`\`
+
+A shallow boundary makes Git treat a fetched commit as a root. Git can report it as the last change to a path whose real last change predates the checkout. If either result is a boundary commit, the example reports "can't tell". A depth-one checkout puts the boundary at the tip. When both path commits are above the boundary, use the observed order if Git can establish it. For a result limited by shallow history, fetch more history (for example, \`git fetch --unshallow\`) and rerun the check. A missing, untracked or locally changed file also makes commit order insufficient.`,
   },
 
   // --- Cross-references to skills Matt's plugin owns.

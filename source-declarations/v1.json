@@ -18,13 +18,13 @@
       {
         "key": "addy",
         "repo": "https://github.com/addyosmani/agent-skills.git",
-        "sha": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+        "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
         "vendored": true
       },
       {
         "key": "matt",
         "repo": "https://github.com/mattpocock/skills.git",
-        "sha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+        "sha": "1429e4df7b36da88b03123bbe70dd62bb512bc18",
         "vendored": false,
         "note": "Matt Pocock's plugin is installed from his GitHub repo at this commit and is never vendored here; only the misc-bucket setup-pre-commit skill and the LICENSE are copied."
       }
