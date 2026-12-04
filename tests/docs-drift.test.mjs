@@ -28,7 +28,7 @@ function docsDrift(cwd) {
 }
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aihx-docs-drift-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aihx-cli-docs-drift-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const cwd = path.join(dir, 'repo');
   fs.mkdirSync(cwd);
@@ -36,6 +36,7 @@ function fixture(t) {
   git('init', '-q');
   git('config', 'user.name', 'Fixture');
   git('config', 'user.email', 'fixture@example.invalid');
+  git('config', 'commit.gpgsign', 'false');
   git('commit', '--allow-empty', '-qm', 'root');
   const write = (file, text) => fs.writeFileSync(path.join(cwd, file), text);
   const commit = () => {

@@ -160,6 +160,49 @@ fi
 A shallow boundary makes Git treat a fetched commit as a root. Git can report it as the last change to a path whose real last change predates the checkout. If either result is a boundary commit, the example reports "can't tell". A depth-one checkout puts the boundary at the tip. When both path commits are above the boundary, use the observed order if Git can establish it. For a result limited by shallow history, fetch more history (for example, \`git fetch --unshallow\`) and rerun the check. A missing, untracked or locally changed file also makes commit order insufficient.`,
   },
 
+  // --- Correct upstream examples before publishing them.
+  {
+    file: 'skills/shipping-and-launch/SKILL.md',
+    find: "  if (err.status && err.status >= 400 && err.status < 500) return res.status(err.status).json({ error: { code: 'CLIENT_ERROR', message: err.message } });",
+    replace: `  if (err.status && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({
+      error: { code: 'CLIENT_ERROR', message: 'The request could not be processed' },
+    });
+  }`,
+  },
+  {
+    file: 'agents/web-performance-auditor.md',
+    find: `- **Lighthouse JSON report**: parse directly. Sources include \`npx lighthouse <url> --output json\`, \`npx -p chrome-devtools-mcp chrome-devtools navigate_page 1 --url <url> && npx -p chrome-devtools-mcp chrome-devtools lighthouse_audit 1 --output-format=json\` (Chrome DevTools MCP CLI, no install required), or the \`lighthouseResult\` object from a PageSpeed Insights API response (paste the full JSON).`,
+    replace: `- **Lighthouse JSON report**: parse the file from \`npx lighthouse <url> --only-categories=performance --output=json --output-path=./report.json\` or the \`lighthouseResult\` object from PageSpeed Insights.`,
+  },
+  {
+    file: 'agents/web-performance-auditor.md',
+    find: `- **Live capture via Chrome DevTools MCP server**: when the MCP server is configured in the harness, capture metrics directly using \`lighthouse_audit\`, \`performance_start_trace\` / \`performance_stop_trace\`, and \`performance_analyze_insight\` instead of asking the user to paste artifacts.
+- **Chrome DevTools MCP CLI** (\`chrome-devtools\` command): when there's no MCP server in the harness, ask the user to invoke the CLI directly. It can be run on demand with \`npx -p chrome-devtools-mcp chrome-devtools <tool>\` (no install) or after \`npm i -g chrome-devtools-mcp\`. Example: \`chrome-devtools navigate_page 1 --url <url> && chrome-devtools lighthouse_audit 1 --output-format=json > report.json\`.`,
+    replace: `- **Live capture via Chrome DevTools MCP server**: record a trace with \`performance_start_trace\` and \`performance_stop_trace\`, then use \`performance_analyze_insight\` for attribution.
+- **Manual trace via Chrome DevTools CLI**: when the MCP server is unavailable, ask the user for a trace file recorded with the CLI's \`performance_start_trace\` and \`performance_stop_trace\` tools.`,
+  },
+  {
+    file: 'agents/web-performance-auditor.md',
+    find: `| Live trace, LCP attribution, INP attribution, layout shift attribution | Chrome DevTools MCP server (\`performance_*\`, \`lighthouse_audit\`) | \`chrome-devtools\` MCP server configured in the harness (see \`skills/browser-testing-with-devtools\`) |
+| Manual terminal capture (Lighthouse, trace, screenshot) | Chrome DevTools MCP CLI (e.g. \`chrome-devtools navigate_page 1 --url <url> && chrome-devtools lighthouse_audit 1 --output-format=json\`) | \`npx -p chrome-devtools-mcp chrome-devtools <tool>\` or \`npm i -g chrome-devtools-mcp\` (CLI is independent of the harness) |`,
+    replace: `| Live trace, LCP attribution, INP attribution, layout shift attribution | Chrome DevTools MCP server (\`performance_*\`) | \`chrome-devtools\` MCP server configured in the harness (see \`skills/browser-testing-with-devtools\`) |
+| Manual trace capture | Chrome DevTools CLI (\`performance_start_trace\`, \`performance_stop_trace\`) | \`npx -p chrome-devtools-mcp chrome-devtools <tool>\` |`,
+  },
+  {
+    file: 'commands/webperf.md',
+    find: `- A Lighthouse JSON report file (e.g. \`npx lighthouse <url> --output json --output-path ./report.json\`, or \`npx -p chrome-devtools-mcp chrome-devtools navigate_page 1 --url <url> && npx -p chrome-devtools-mcp chrome-devtools lighthouse_audit 1 --output-format=json\` from the Chrome DevTools MCP CLI)`,
+    replace: `- A Lighthouse JSON report file from \`npx lighthouse <url> --only-categories=performance --output=json --output-path=./report.json\``,
+  },
+  {
+    file: 'commands/webperf.md',
+    find: `- A DevTools performance trace
+- A live URL plus the \`chrome-devtools\` MCP server configured in the harness (the agent can capture metrics directly via \`lighthouse_audit\` and \`performance_*\` tools)
+- The Chrome DevTools MCP CLI invoked locally (via \`npx -p chrome-devtools-mcp chrome-devtools <tool>\` or after \`npm i -g chrome-devtools-mcp\`) — the user runs commands like \`chrome-devtools navigate_page 1 --url <url> && chrome-devtools lighthouse_audit 1 --output-format=json\` and passes the JSON output to the agent`,
+    replace: `- A DevTools performance trace, including a trace file recorded with the Chrome DevTools CLI's \`performance_start_trace\` and \`performance_stop_trace\` tools
+- A live URL and the \`chrome-devtools\` MCP server configured in the harness, so the agent can record a trace and inspect it with the \`performance_*\` tools`,
+  },
+
   // --- Cross-references to skills Matt's plugin owns.
   { file: 'skills/security-and-hardening/SKILL.md', find: 'run the postmortem with the `debugging-and-error-recovery` skill.', replace: 'reproduce and fix the cause with the `diagnosing-bugs` skill, then write up the incident.' },
   { file: 'skills/observability-and-instrumentation/SKILL.md', find: 'use the `debugging-and-error-recovery` skill', replace: 'use the `diagnosing-bugs` skill' },
