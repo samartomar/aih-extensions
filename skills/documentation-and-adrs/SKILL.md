@@ -196,12 +196,21 @@ A document that was true when written still reads as authoritative after the cod
 code_path=src/rate-limiter.js
 doc_path=docs/rate-limiter.md
 
-if ! shallow=$(git rev-parse --is-shallow-repository) || [ "$shallow" != false ] ||
-   [ ! -f "$code_path" ] || [ ! -f "$doc_path" ] ||
+above_shallow_boundary() {
+  local shallow_file
+  shallow_file=$(git rev-parse --git-path shallow) || return 1
+  [ -e "$shallow_file" ] || return 0
+  grep -qx -e "$1" -e "$2" "$shallow_file"
+  [ "$?" -eq 1 ] # Neither commit matches. A read error is also uncertain.
+}
+
+if [ ! -f "$code_path" ] || [ ! -f "$doc_path" ] ||
    ! git ls-files --error-unmatch -- "$code_path" "$doc_path" >/dev/null 2>&1 ||
-   ! git diff --quiet HEAD -- "$code_path" "$doc_path" ||
+   ! changes=$(git status --porcelain=v1 --untracked-files=no -- "$code_path" "$doc_path") ||
+   [ -n "$changes" ] ||
    ! code=$(git log -1 --format=%H -- "$code_path") || [ -z "$code" ] ||
-   ! doc=$(git log -1 --format=%H -- "$doc_path") || [ -z "$doc" ]; then
+   ! doc=$(git log -1 --format=%H -- "$doc_path") || [ -z "$doc" ] ||
+   ! above_shallow_boundary "$code" "$doc"; then
   echo "can't tell"
 elif [ "$code" = "$doc" ]; then
   echo "current by commit order: changed together"
@@ -214,7 +223,7 @@ else
 fi
 ```
 
-Unordered history (divergent branches, a rebase, a shallow clone) means "can't tell". Say that; never report it as current.
+A shallow boundary makes Git treat a fetched commit as a root. Git can report it as the last change to a path whose real last change predates the checkout. If either result is a boundary commit, the example reports "can't tell". A depth-one checkout puts the boundary at the tip. When both path commits are above the boundary, use the observed order if Git can establish it. For a result limited by shallow history, fetch more history (for example, `git fetch --unshallow`) and rerun the check. A missing, untracked or locally changed file also makes commit order insufficient.
 
 When you correct a doc that has a change log, append a dated entry that says why it changed. Never rewrite or collapse earlier entries: git keeps the old text, but the log is the only record of the reasons.
 
