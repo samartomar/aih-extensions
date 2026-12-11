@@ -19,8 +19,9 @@ In Claude Code, pass the registered persona identifier as `subagent_type`:
 
 In other harnesses without an Agent tool, invoke each persona's system prompt sequentially and treat their outputs as if returned in parallel — the merge phase still works.
 
-Constraints (from Claude Code's subagent model):
-- Subagents cannot spawn other subagents — do not let one persona delegate to another.
+### Orchestration rules
+
+- The main session delegates directly to each persona. Personas do not delegate to one another.
 - Each subagent gets its own context window and returns only its report to this main session.
 - If you need teammates that talk to each other instead of just reporting back, use Claude Code Agent Teams and reference these personas as teammate types (see `references/orchestration-patterns.md`).
 
@@ -33,12 +34,17 @@ plugin installation can expose a namespaced name such as
 
 Once all three reports are back, the main agent (not a sub-persona) synthesizes them:
 
-1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
+1. **Code Quality** — Treat Critical and Required findings from `code-reviewer` and any failed test, lint, or build checks as launch blockers. Resolve duplicates between reviewers.
 2. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
 3. **Performance** — Pull from `code-reviewer`'s performance axis; cross-check Core Web Vitals if applicable.
 4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or invoke the accessibility checklist).
 5. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
 6. **Documentation** — README, ADRs, changelog. Verify directly.
+7. **Test coverage** — Treat Critical test gaps from `test-engineer` as launch blockers.
+
+List actionable non-blocking findings under **Recommended fixes**. Keep the
+source and original severity or priority of each finding, and the status of
+each failed check.
 
 ## Phase C — Decision and rollback
 
@@ -47,14 +53,14 @@ Produce a single output:
 ```markdown
 ## Ship Decision: GO | NO-GO
 
-### Blockers (must fix before ship)
-- [Source persona: Critical finding + file:line]
+### Blockers (must fix or explicitly accept before ship)
+- [Source persona and original severity/priority, or failed check and status + issue + location or evidence]
 
 ### Recommended fixes (should fix before ship)
-- [Source persona: Important finding + file:line]
+- [Source persona and original severity/priority, when available + non-blocking finding + location]
 
 ### Acknowledged risks (shipping anyway)
-- [Risk + mitigation]
+- [Risk + mitigation. For an explicitly accepted blocker, include its original source and severity/priority or check status.]
 
 ### Rollback plan
 - Trigger conditions: [what signals would prompt rollback]
@@ -72,5 +78,5 @@ Produce a single output:
 1. The three Phase A personas run in parallel — never sequentially.
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
-4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
+4. The verdict is NO-GO if any Phase B blocker remains unresolved without explicit risk acceptance from the user. Move each explicitly accepted blocker to **Acknowledged risks** and record its mitigation.
 5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, and it does not touch auth, payments, data access, or config/env. Otherwise, default to fan-out. `/ship` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.

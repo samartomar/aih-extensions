@@ -221,6 +221,21 @@ A shallow boundary makes Git treat a fetched commit as a root. Git can report it
   { file: 'skills/doubt-driven-development/SKILL.md', find: '- **`test-driven-development`**: TDD', replace: '- **`tdd`**: TDD' },
   { file: 'skills/doubt-driven-development/SKILL.md', find: '- **`debugging-and-error-recovery`**: when the reviewer', replace: '- **`diagnosing-bugs`**: when the reviewer' },
   {
+    file: 'skills/doubt-driven-development/SKILL.md',
+    find: "A persona that follows Step 3 would spawn another persona — the orchestration anti-pattern explicitly forbidden by `references/shared/orchestration-patterns.md` (\"personas do not invoke other personas\").",
+    replace: "Step 3 delegates to a fresh-context reviewer. This workflow reserves that step for the main session, as described in `references/shared/orchestration-patterns.md`.",
+  },
+  {
+    file: 'skills/doubt-driven-development/SKILL.md',
+    find: '**If you find yourself applying this skill from inside a subagent context** (where Claude Code prevents nested subagent spawn): the preferred path is to surface to the user that doubt-driven cannot run nested and let the main session handle it.',
+    replace: '**If you are applying this skill from inside a subagent:** report the artifact and contract to the main session so it can run the fresh-context review.',
+  },
+  {
+    file: 'skills/setup-pre-commit/SKILL.md',
+    find: '`bun.lockb` (bun)',
+    replace: '`bun.lock` or `bun.lockb` (bun)',
+  },
+  {
     file: 'skills/constraint-driven-development/SKILL.md',
     find: '`code-review-and-quality` gives you five axes. `test-driven-development` gives you a cycle.',
     replace: '`code-review` gives you two axes (Standards and Spec). `tdd` gives you a cycle.',
@@ -329,6 +344,11 @@ session-root rules. Ask and wait if worktree creation requires approval.
   { file: 'commands/ship.md', find: 'Invoke the agent-skills:shipping-and-launch skill.', replace: 'Invoke the shipping-and-launch skill.' },
   {
     file: 'commands/ship.md',
+    find: "Constraints (from Claude Code's subagent model):\n- Subagents cannot spawn other subagents — do not let one persona delegate to another.",
+    replace: '### Orchestration rules\n\n- The main session delegates directly to each persona. Personas do not delegate to one another.',
+  },
+  {
+    file: 'commands/ship.md',
     find: "In Claude Code, each call passes `subagent_type` matching the persona's `name` field:",
     replace: 'In Claude Code, pass the registered persona identifier as `subagent_type`:',
   },
@@ -339,6 +359,41 @@ session-root rules. Ask and wait if worktree creation requires approval.
 A direct installation can expose a bare name such as \`code-reviewer\`, and a
 plugin installation can expose a namespaced name such as
 \`aih-extensions:code-reviewer\`.`,
+  },
+  {
+    file: 'commands/ship.md',
+    find: "1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.",
+    replace: "1. **Code Quality** — Treat Critical and Required findings from `code-reviewer` and any failed test, lint, or build checks as launch blockers. Resolve duplicates between reviewers.",
+  },
+  {
+    file: 'commands/ship.md',
+    find: '6. **Documentation** — README, ADRs, changelog. Verify directly.',
+    replace: `6. **Documentation** — README, ADRs, changelog. Verify directly.
+7. **Test coverage** — Treat Critical test gaps from \`test-engineer\` as launch blockers.
+
+List actionable non-blocking findings under **Recommended fixes**. Keep the
+source and original severity or priority of each finding, and the status of
+each failed check.`,
+  },
+  {
+    file: 'commands/ship.md',
+    find: '### Blockers (must fix before ship)\n- [Source persona: Critical finding + file:line]',
+    replace: '### Blockers (must fix or explicitly accept before ship)\n- [Source persona and original severity/priority, or failed check and status + issue + location or evidence]',
+  },
+  {
+    file: 'commands/ship.md',
+    find: '- [Source persona: Important finding + file:line]',
+    replace: '- [Source persona and original severity/priority, when available + non-blocking finding + location]',
+  },
+  {
+    file: 'commands/ship.md',
+    find: '- [Risk + mitigation]',
+    replace: '- [Risk + mitigation. For an explicitly accepted blocker, include its original source and severity/priority or check status.]',
+  },
+  {
+    file: 'commands/ship.md',
+    find: '4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.',
+    replace: '4. The verdict is NO-GO if any Phase B blocker remains unresolved without explicit risk acceptance from the user. Move each explicitly accepted blocker to **Acknowledged risks** and record its mitigation.',
   },
   {
     file: 'skills/idea-refine/SKILL.md',
@@ -376,11 +431,39 @@ plugin installation can expose a namespaced name such as
   ...[
     'references/orchestration-patterns.md',
     'skills/doubt-driven-development/references/shared/orchestration-patterns.md',
-  ].map((file) => ({
-    file,
-    find: '/review → code-reviewer (with code-review-and-quality skill) → report',
-    replace: 'code-reviewer (invoked directly) → report',
-  })),
+  ].flatMap((file) => [
+    {
+      file,
+      find: '/review → code-reviewer (with code-review-and-quality skill) → report',
+      replace: 'code-reviewer (invoked directly) → report',
+    },
+    {
+      file,
+      find: "This catalog is harness-agnostic, but most readers will run it on Claude Code. Here's how each pattern maps onto Claude Code's primitives — and where the platform enforces our rules for us.",
+      replace: "This catalog is harness-agnostic. The following sections show how the patterns map onto Claude Code's subagents and Agent Teams.",
+    },
+    {
+      file,
+      find: `### Platform-enforced rules
+
+Two rules in this catalog aren't just convention — Claude Code enforces them:
+
+- **"Subagents cannot spawn other subagents"** (verbatim from the docs). Anti-pattern B (persona-calls-persona) and Anti-pattern D (deep persona trees) cannot exist on Claude Code by construction.
+- **"No nested teams"** — teammates cannot spawn their own teams. Same anti-patterns blocked at the team level.
+
+This means you can adopt the patterns in this catalog without worrying about contributors accidentally building the anti-patterns. They'll just fail to load.`,
+      replace: `### Delegation rules
+
+The main session invokes personas directly and synthesizes their reports.
+Personas flag follow-up work in their reports and leave any further delegation
+to the main session. Keep a single layer of personas as described in
+anti-patterns B and D.
+
+Claude Code supports [nested subagents](https://code.claude.com/docs/en/sub-agents#let-subagents-spawn-their-own-subagents).
+Claude Code [Agent Teams](https://code.claude.com/docs/en/agent-teams#limitations)
+prohibit nested teams.`,
+    },
+  ]),
   ...[
     [
       '**Examples in this repo:** `/review`, `/test`, `/code-simplify`.',
