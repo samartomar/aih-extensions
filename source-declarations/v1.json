@@ -24,7 +24,7 @@
       {
         "key": "matt",
         "repo": "https://github.com/mattpocock/skills.git",
-        "sha": "1429e4df7b36da88b03123bbe70dd62bb512bc18",
+        "sha": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
         "vendored": false,
         "note": "Matt Pocock's plugin is installed from his GitHub repo at this commit and is never vendored here; only the misc-bucket setup-pre-commit skill and the LICENSE are copied."
       }
