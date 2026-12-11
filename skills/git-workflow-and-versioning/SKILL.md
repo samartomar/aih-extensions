@@ -133,7 +133,7 @@ main (always deployable)
 
 - Branch from `main` (or the team's default branch)
 - Keep branches short-lived (merge within 1-3 days) — long-lived branches are hidden costs
-- Delete branches after merge
+- Apply the cleanup rules below before retiring a branch, including after merge.
 - Prefer feature flags over long-lived branches for incomplete features
 
 ### Branch Naming
@@ -147,32 +147,24 @@ refactor/<short-description>  → refactor/auth-module
 
 ## Working with Worktrees
 
-For parallel AI agent work, use git worktrees to run multiple branches simultaneously:
+Use the assigned checkout by default. Create a worktree only when the task needs
+a separate checkout and the project and user instructions allow it. Check
+`git worktree list` and use the required location, branch and base. Follow any
+session-root rules. Ask and wait if worktree creation requires approval.
 
-```bash
-# Create worktrees on new feature branches
-git worktree add -b feature/task-creation ../project-feature-a
-git worktree add -b feature/user-settings ../project-feature-b
+### Worktree and branch cleanup
 
-# For an existing branch, pass the path first:
-# git worktree add ../project-feature-a feature/task-creation
-
-# Each worktree is a separate directory with its own branch
-# Agents can work in parallel without interfering
-ls ../
-  project/              ← main branch
-  project-feature-a/    ← task-creation branch
-  project-feature-b/    ← user-settings branch
-
-# When done, merge and clean up
-git worktree remove ../project-feature-a
-```
-
-Benefits:
-- Multiple agents can work on different features simultaneously
-- No branch switching needed (each directory has its own branch)
-- If one experiment fails, delete the worktree — nothing is lost
-- Changes are isolated until explicitly merged
+1. Inspect tracked, untracked and ignored files and check for commits unique to
+   the branch. Confirm that the worktree and branch belong to the task and that no
+   other session or process uses them. Preserve needed files and commits in a
+   durable location, including after a failed experiment.
+2. Report any worktree or branch left behind. If cleanup lacks authorization or
+   the project or user requires confirmation, offer to remove them and wait for
+   approval before removing anything.
+3. After confirming authorization and preservation, use the tool that manages the
+   worktree, or `git worktree remove` without force for a manually created
+   worktree. Remove only the authorized branch. If removal fails, preserve the
+   checkout and investigate.
 
 ## The Save Point Pattern
 
