@@ -255,6 +255,58 @@ A shallow boundary makes Git treat a fetched commit as a root. Git can report it
   },
   {
     file: 'skills/git-workflow-and-versioning/SKILL.md',
+    find: '- Delete branches after merge',
+    replace: '- Apply the cleanup rules below before retiring a branch, including after merge.',
+  },
+  {
+    file: 'skills/git-workflow-and-versioning/SKILL.md',
+    find: `For parallel AI agent work, use git worktrees to run multiple branches simultaneously:
+
+\`\`\`bash
+# Create worktrees on new feature branches
+git worktree add -b feature/task-creation ../project-feature-a
+git worktree add -b feature/user-settings ../project-feature-b
+
+# For an existing branch, pass the path first:
+# git worktree add ../project-feature-a feature/task-creation
+
+# Each worktree is a separate directory with its own branch
+# Agents can work in parallel without interfering
+ls ../
+  project/              ← main branch
+  project-feature-a/    ← task-creation branch
+  project-feature-b/    ← user-settings branch
+
+# When done, merge and clean up
+git worktree remove ../project-feature-a
+\`\`\`
+
+Benefits:
+- Multiple agents can work on different features simultaneously
+- No branch switching needed (each directory has its own branch)
+- If one experiment fails, delete the worktree — nothing is lost
+- Changes are isolated until explicitly merged`,
+    replace: `Use the assigned checkout by default. Create a worktree only when the task needs
+a separate checkout and the project and user instructions allow it. Check
+\`git worktree list\` and use the required location, branch and base. Follow any
+session-root rules. Ask and wait if worktree creation requires approval.
+
+### Worktree and branch cleanup
+
+1. Inspect tracked, untracked and ignored files and check for commits unique to
+   the branch. Confirm that the worktree and branch belong to the task and that no
+   other session or process uses them. Preserve needed files and commits in a
+   durable location, including after a failed experiment.
+2. Report any worktree or branch left behind. If cleanup lacks authorization or
+   the project or user requires confirmation, offer to remove them and wait for
+   approval before removing anything.
+3. After confirming authorization and preservation, use the tool that manages the
+   worktree, or \`git worktree remove\` without force for a manually created
+   worktree. Remove only the authorized branch. If removal fails, preserve the
+   checkout and investigate.`,
+  },
+  {
+    file: 'skills/git-workflow-and-versioning/SKILL.md',
     find: 'See the splitting strategies in `code-review-and-quality` for how to break down large changes.',
     replace: 'Break large changes into tracer-bullet slices with `/to-tickets`.',
   },
@@ -269,7 +321,25 @@ A shallow boundary makes Git treat a fetched commit as a root. Git can report it
   { file: 'agents/code-reviewer.md', find: 'using the same severity labels as the `code-review-and-quality` skill:', replace: 'using these severity labels:' },
   { file: 'agents/code-reviewer.md', find: '`/review` runs the `code-review-and-quality` skill in the main session and does not spawn this persona.', replace: 'Everyday pre-merge review belongs to the `code-review` skill; this persona serves the `/ship` pre-launch fan-out.' },
   { file: 'agents/test-engineer.md', find: '`/test` runs the `test-driven-development` skill in the main session and does not spawn this persona.', replace: 'The `tdd` skill handles the TDD workflow in the main session and does not spawn this persona.' },
+  ...['code-reviewer', 'security-auditor', 'test-engineer', 'web-performance-auditor'].map((name) => ({
+    file: `agents/${name}.md`,
+    find: ' See [docs/agents.md](../docs/agents.md).',
+    replace: '',
+  })),
   { file: 'commands/ship.md', find: 'Invoke the agent-skills:shipping-and-launch skill.', replace: 'Invoke the shipping-and-launch skill.' },
+  {
+    file: 'commands/ship.md',
+    find: "In Claude Code, each call passes `subagent_type` matching the persona's `name` field:",
+    replace: 'In Claude Code, pass the registered persona identifier as `subagent_type`:',
+  },
+  {
+    file: 'commands/ship.md',
+    find: `**Persona resolution.** If you've defined your own \`code-reviewer\`, \`security-auditor\`, or \`test-engineer\` in \`.claude/agents/\` or \`~/.claude/agents/\`, those take precedence over this plugin's versions — \`/ship\` picks up your customizations automatically. This is intentional: plugin subagents sit at the bottom of Claude Code's scope priority table, so user-level definitions win by design.`,
+    replace: `**Persona resolution.** Use the identifiers exposed by the current client.
+A direct installation can expose a bare name such as \`code-reviewer\`, and a
+plugin installation can expose a namespaced name such as
+\`aih-extensions:code-reviewer\`.`,
+  },
   {
     file: 'skills/idea-refine/SKILL.md',
     find: '- Not for: a user who is unsure what they want at all (use `interview-me`), or a direction already chosen that needs a spec (use `spec-driven-development`)',

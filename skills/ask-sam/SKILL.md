@@ -39,10 +39,11 @@ command for the user to invoke. User-invoked skills require that explicit reques
 - **`/setup-pre-commit`**: Husky, lint-staged, typecheck and tests on every commit, for a JS/TS repo.
 - **`/git-workflow-and-versioning`**: releases, semver bumps, tags, changelogs, splitting a messy tree into atomic commits.
 
-## Review order
+## Pre-merge review
 
-Commit under existing authority before `code-review`: it reads committed changes
-with `git diff <fixed-point>...HEAD`. The review base and originating requirements must be explicit.
+Give Matt's `code-review` an explicit review base and the originating requirements.
+It reads `git diff --merge-base <fixed-point>` plus nonignored untracked files,
+so it can review work in progress before a commit.
 
 ## Installation questions
 

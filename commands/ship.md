@@ -11,7 +11,7 @@ Invoke the shipping-and-launch skill.
 
 Spawn three subagents concurrently using the Agent tool. **Issue all three Agent tool calls in a single assistant turn so they execute in parallel** — sequential calls defeat the purpose of this command.
 
-In Claude Code, each call passes `subagent_type` matching the persona's `name` field:
+In Claude Code, pass the registered persona identifier as `subagent_type`:
 
 1. **`code-reviewer`** — Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
 2. **`security-auditor`** — Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
@@ -24,7 +24,10 @@ Constraints (from Claude Code's subagent model):
 - Each subagent gets its own context window and returns only its report to this main session.
 - If you need teammates that talk to each other instead of just reporting back, use Claude Code Agent Teams and reference these personas as teammate types (see `references/orchestration-patterns.md`).
 
-**Persona resolution.** If you've defined your own `code-reviewer`, `security-auditor`, or `test-engineer` in `.claude/agents/` or `~/.claude/agents/`, those take precedence over this plugin's versions — `/ship` picks up your customizations automatically. This is intentional: plugin subagents sit at the bottom of Claude Code's scope priority table, so user-level definitions win by design.
+**Persona resolution.** Use the identifiers exposed by the current client.
+A direct installation can expose a bare name such as `code-reviewer`, and a
+plugin installation can expose a namespaced name such as
+`aih-extensions:code-reviewer`.
 
 ## Phase B — Merge in main context
 
