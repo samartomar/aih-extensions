@@ -13,7 +13,7 @@ export const upstreams = {
   },
   matt: {
     repo: 'https://github.com/mattpocock/skills.git',
-    sha: 'de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e',
+    sha: 'dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf',
   },
 };
 
