@@ -36,7 +36,6 @@ command for the user to invoke. User-invoked skills require that explicit reques
 
 - **`/install-commit-gate`**: a git hook that blocks conflict markers, leftover `[DEBUG-…]` tags and quality-bar loosening in what is actually committed, from any tool.
 - **`/constraint-driven-development`**: define the repository's quality floor in `CONSTRAINTS.md`, consistent with its accepted test strategy.
-- **`/setup-pre-commit`**: Husky, lint-staged, typecheck and tests on every commit, for a JS/TS repo.
 - **`/git-workflow-and-versioning`**: releases, semver bumps, tags, changelogs, splitting a messy tree into atomic commits.
 
 ## Pre-merge review

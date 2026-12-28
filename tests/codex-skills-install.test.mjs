@@ -29,8 +29,45 @@ function fixture(t) {
     CODEX_HOME: path.join(home, 'custom-codex'), KIMI_CODE_HOME: path.join(home, '.kimi-code'), XDG_CONFIG_HOME: path.join(home, '.config') };
   const setup = (...args) => spawnSync(process.execPath, ['scripts/setup.mjs', ...args], { cwd: root, env, encoding: 'utf8', windowsHide: true, timeout: 30000 });
   const install = (...args) => setup('install', '--tools', 'codex', '--matt-ref', sha, '--codex-skills', 'fixture-skill', ...args);
-  return { home, cache, matt, env, setup, install, write };
+  return { home, cache, matt, sha, env, setup, install, write };
 }
+
+test('a Codex and opencode update retires setup-pre-commit without claiming personal files or rules', t => {
+  const f = fixture(t);
+  const skills = path.join(f.env.CODEX_HOME, 'skills');
+  const retired = 'setup-pre-commit';
+  const oldSkill = path.join(skills, retired);
+  const personal = path.join(skills, 'personal', 'SKILL.md');
+  const config = path.join(f.env.XDG_CONFIG_HOME, 'opencode', 'opencode.json');
+  const readConfig = () => JSON.parse(fs.readFileSync(config, 'utf8'));
+  f.write(path.join(oldSkill, 'SKILL.md'), 'Previous install');
+  f.write(personal, 'Local edits');
+  f.write(config, JSON.stringify({ permission: { skill: { [retired]: 'deny', 'install-commit-gate': 'deny' } } }));
+  f.write(path.join(f.env.AIH_EXTENSIONS_HOME, 'manifest.json'), JSON.stringify({
+    version: 2, tools: ['codex', 'opencode'], files: [oldSkill], skillDenies: [retired, 'install-commit-gate'],
+  }));
+
+  const args = ['install', '--tools', 'codex,opencode', '--matt-ref', f.sha];
+  const preview = f.setup(...args);
+  assert.equal(preview.status, 0, preview.stderr);
+  const update = f.setup(...args, '--yes');
+  assert.equal(update.status, 0, update.stderr);
+  assert.ok(!fs.existsSync(oldSkill), 'the obsolete skill must not be reinstalled');
+  assert.ok(fs.existsSync(path.join(skills, 'install-commit-gate', 'SKILL.md')));
+  assert.equal(fs.readFileSync(personal, 'utf8'), 'Local edits');
+  const updated = readConfig();
+  assert.equal(updated.permission.skill[retired], undefined);
+  assert.equal(updated.permission.skill['install-commit-gate'], 'deny');
+  const count = Object.keys(updated.permission.skill).length;
+  assert.ok(preview.stdout.includes(`opencode: deny ${count} typed-only skills`));
+
+  // The user now sets their own rule for a private copy of the retired skill.
+  updated.permission.skill[retired] = 'deny';
+  f.write(config, JSON.stringify(updated));
+  const uninstall = f.setup('uninstall', '--yes');
+  assert.equal(uninstall.status, 0, uninstall.stderr);
+  assert.deepEqual(readConfig().permission?.skill, { [retired]: 'deny' });
+});
 
 test('Codex selected skill preview, delivery, update and removal keep other clients and guard preferences', t => {
   const f = fixture(t);
@@ -83,7 +120,7 @@ test('invalid selection, unowned destination and shared CODEX_HOME refuse withou
   const f = fixture(t);
   const invalid = f.setup('install', '--tools', 'codex', '--matt-ref', '0'.repeat(40), '--codex-skills', '--yes');
   assert.equal(invalid.status, 2, invalid.stderr);
-  const unknown = f.setup('install', '--tools', 'codex', '--matt-ref', spawnSync('git', ['rev-parse', 'HEAD'], { cwd: f.matt, encoding: 'utf8' }).stdout.trim(), '--codex-skills', '../personal', '--yes');
+  const unknown = f.setup('install', '--tools', 'codex', '--matt-ref', f.sha, '--codex-skills', '../personal', '--yes');
   assert.notEqual(unknown.status, 0);
   assert.match(unknown.stderr, /Unknown or empty/);
   const personal = path.join(f.env.CODEX_HOME, 'skills', 'fixture-skill', 'SKILL.md');
@@ -117,8 +154,7 @@ test('a shared collision on update preserves the owned installation and hooks', 
 
 test('addon selection retains payload attribution and shared symlink aliases stay disabled', t => {
   const f = fixture(t);
-  const sha = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: f.matt, encoding: 'utf8' }).stdout.trim();
-  const args = ['install', '--tools', 'codex', '--matt-ref', sha, '--codex-skills', 'install-commit-gate'];
+  const args = ['install', '--tools', 'codex', '--matt-ref', f.sha, '--codex-skills', 'install-commit-gate'];
   const preview = f.setup(...args);
   assert.equal(preview.status, 0, preview.stderr);
   assert.match(preview.stdout, /codex skill install-commit-gate \(addon\)/);

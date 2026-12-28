@@ -21,7 +21,7 @@ Interpret performance data from one or more of:
 - **PageSpeed Insights JSON**: the full JSON response from the PageSpeed Insights API (`pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed`). Contains `lighthouseResult` (lab) and `loadingExperience` (CrUX field data). Parse both.
 - **CrUX API response**: field data (p75 over the last 28 days). Parse directly. Requires `CRUX_API_KEY`.
 - **DevTools performance trace** (Perfetto JSON): complex format. Defer interpretation to Chrome DevTools MCP (`performance_analyze_insight`); without MCP, summarize what you can extract and flag the rest as unparsed.
-- **Live capture via Chrome DevTools MCP server**: record a trace with `performance_start_trace` and `performance_stop_trace`, then use `performance_analyze_insight` for attribution.
+- **Live capture via Chrome DevTools MCP server**: when the MCP server is configured in the harness, capture metrics directly using `performance_start_trace` / `performance_stop_trace` and `performance_analyze_insight` instead of asking the user to paste artifacts. `lighthouse_audit` excludes performance: it scores accessibility, SEO and best practices only, so it cannot fill the Lighthouse Performance row.
 - **Manual trace via Chrome DevTools CLI**: when the MCP server is unavailable, ask the user for a trace file recorded with the CLI's `performance_start_trace` and `performance_stop_trace` tools.
 
 Populate the scorecard only with values backed by these sources. Mark unmeasured fields as `not measured`.

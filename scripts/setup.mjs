@@ -360,7 +360,7 @@ function installDirect() {
   }
   const oc = tools.includes('opencode') ? readJson(CONFIG.opencode, {}) : null;
   const userOnly = sources.skills.filter((s) => s.userOnly).map((s) => s.name);
-  const denies = oc ? addSkillDenies(oc, userOnly) : null;
+  let denies = oc ? addSkillDenies(oc, userOnly) : null;
   if (denies?.skipped) { console.error(`Stopped: cannot add typed-only skills to ${CONFIG.opencode}: ${denies.skipped}.`); process.exit(1); }
 
   removeLegacyPlugins(); // a marketplace copy alongside the direct install would duplicate every skill
@@ -400,8 +400,11 @@ function installDirect() {
     step(`kimi: add a [[hooks]] block (git-guard) to ${CONFIG.kimi}`, () => writeWithBackup(CONFIG.kimi, addTomlBlock(readText(CONFIG.kimi), kimiBlock(HOOKS_DIR))));
   }
   if (tools.includes('opencode')) {
+    // Preview the same cleanup as removeInstalled. Claim only rules we add back.
+    const config = yes ? readJson(CONFIG.opencode, {}) : removeSkillDenies(oc, previous?.skillDenies ?? []).next;
+    denies = addSkillDenies(config, userOnly);
     step(`opencode: deny ${denies.added.length} typed-only skills to the model in ${CONFIG.opencode} (still typeable as /name)`, () =>
-      writeJson(CONFIG.opencode, addSkillDenies(readJson(CONFIG.opencode, {}), userOnly).next));
+      writeJson(CONFIG.opencode, denies.next));
   }
   step(`write ${MANIFEST}`, () => fs.writeFileSync(MANIFEST, JSON.stringify({
     version: 2,
@@ -415,7 +418,7 @@ function installDirect() {
     items: plan.map((c) => ({ tool: c.tool, dest: c.dest })),
     files: [...plan.map((c) => c.dest), HOOKS_DIR, MANIFEST],
     overrides: [...new Set([...(previous?.overrides ?? []), ...overrides])],
-    skillDenies: [...new Set([...(previous?.skillDenies ?? []), ...(denies?.added ?? [])])],
+    skillDenies: denies?.added ?? [],
     createdDirs,
     createdFiles,
   }, null, 2) + '\n'));

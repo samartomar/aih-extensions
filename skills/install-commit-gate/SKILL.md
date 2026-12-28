@@ -25,9 +25,8 @@ repository. Read the script header for its checks and `VERSION`.
    - Use `.husky/commit-msg` when this repository uses Husky.
    - Otherwise use the effective configured hooks directory.
    - Without either, resolve `git rev-parse --git-path hooks/commit-msg`.
-   Create an absent shell hook with `#!/bin/sh` and make it executable. A hook
-   in Git's local directory is not shared through commits; `/setup-pre-commit`
-   is the separate option for configuring shared Husky hooks.
+   Create an absent shell hook with `#!/bin/sh` and make it executable.
+   Git does not share hooks in its local directory through commits.
 4. **Verify:** run `node <root>/.githooks/commit-gate.mjs --self-test`, inspect
    the effective hook path and confirm the invocation appears once. Report the
    self-test result separately from hook wiring; it does not exercise a commit.

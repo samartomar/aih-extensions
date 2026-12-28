@@ -2,11 +2,11 @@
   "upstreams": {
     "addy": {
       "repo": "https://github.com/addyosmani/agent-skills.git",
-      "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      "sha": "702dac3bb2282d8c88c003acb15070e21331cd08"
     },
     "matt": {
       "repo": "https://github.com/mattpocock/skills.git",
-      "sha": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e"
+      "sha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470"
     }
   },
   "generated": [
@@ -67,8 +67,6 @@
     "skills/security-and-hardening/agents/openai.yaml",
     "skills/security-and-hardening/references/hardening-patterns.md",
     "skills/security-and-hardening/references/shared/security-checklist.md",
-    "skills/setup-pre-commit/SKILL.md",
-    "skills/setup-pre-commit/agents/openai.yaml",
     "skills/shipping-and-launch/SKILL.md",
     "skills/shipping-and-launch/references/shared/accessibility-checklist.md",
     "skills/shipping-and-launch/references/shared/definition-of-done.md",
