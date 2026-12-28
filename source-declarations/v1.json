@@ -18,15 +18,15 @@
       {
         "key": "addy",
         "repo": "https://github.com/addyosmani/agent-skills.git",
-        "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+        "sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
         "vendored": true
       },
       {
         "key": "matt",
         "repo": "https://github.com/mattpocock/skills.git",
-        "sha": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+        "sha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
         "vendored": false,
-        "note": "Matt Pocock's plugin is installed from his GitHub repo at this commit and is never vendored here; only the misc-bucket setup-pre-commit skill and the LICENSE are copied."
+        "note": "The installer fetches Matt Pocock's plugin from his GitHub repository at this commit. Only the LICENSE is copied here."
       }
     ]
   },
@@ -65,7 +65,6 @@
       "id": "upstream.matt",
       "source": "scripts/upstream.config.mjs#copies",
       "members": [
-        "skills/setup-pre-commit",
         "licenses/mattpocock-skills.LICENSE"
       ]
     },

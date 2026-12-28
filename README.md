@@ -109,7 +109,6 @@ cases; several specialists were not evaluated. Promotions need fresh evidence.
 | [`/browser-testing-with-devtools`](skills/browser-testing-with-devtools/SKILL.md) | | Real-browser checks (needs the chrome-devtools MCP server) |
 | [`/constraint-driven-development`](skills/constraint-driven-development/SKILL.md) | | Once per repo: write `CONSTRAINTS.md` |
 | [`/git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | | Releases, semver, changelogs, atomic commits |
-| [`/setup-pre-commit`](skills/setup-pre-commit/SKILL.md) | | Once per JS/TS repo: Husky, lint-staged, typecheck and tests (from Matt's misc skills) |
 
 The specialists draw on seven checklists in [`references/`](references/) (definition of done, testing, security, performance, accessibility, observability, orchestration).
 
