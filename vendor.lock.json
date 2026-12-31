@@ -2,11 +2,11 @@
   "upstreams": {
     "addy": {
       "repo": "https://github.com/addyosmani/agent-skills.git",
-      "sha": "702dac3bb2282d8c88c003acb15070e21331cd08"
+      "sha": "abeb209c43eb9fff62ab078d48c16d8d11d6257c"
     },
     "matt": {
       "repo": "https://github.com/mattpocock/skills.git",
-      "sha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470"
+      "sha": "558baad362af1352fb24c7998d758ba15ed8d581"
     }
   },
   "generated": [
